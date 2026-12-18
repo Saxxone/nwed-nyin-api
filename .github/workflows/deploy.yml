@@ -8,6 +8,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # prisma.config.ts needs these to load; prisma generate never connects.
+      DATABASE_URL: mysql://ci:ci@localhost:3306/ci
+      SHADOW_DATABASE_URL: mysql://ci:ci@localhost:3306/ci_shadow
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,5 +39,5 @@ jobs:
             git pull origin master
             npm i
             npm run build
-            npx prisma migrate dev
+            npx prisma migrate deploy
             pm2 restart nwed-nyin-api
