@@ -5,6 +5,7 @@ on:
     branches: [ "master" ]
 
 
+# The Namecheap server deploys itself once "test" passes: see scripts/deploy-namecheap.sh.
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -23,21 +24,3 @@ jobs:
       - run: npm audit --audit-level=high --omit=dev
         continue-on-error: true
       - run: npm test
-
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key: ${{ secrets.VPS_PRIVATE_KEY }}
-          script: |
-            cd ~/repositories/nwed-nyin-api
-            git pull origin master
-            npm i
-            npm run build
-            npx prisma migrate deploy
-            pm2 restart nwed-nyin-api
